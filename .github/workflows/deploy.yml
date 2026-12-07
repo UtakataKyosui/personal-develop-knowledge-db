@@ -29,5 +29,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx cf build
+      - run: npx cf build --mode production
       - run: npx cf deploy --prebuilt --mode production
