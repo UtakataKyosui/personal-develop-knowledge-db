@@ -27,6 +27,9 @@ export default defineConfig({
 			ASSETS: bindings.assets(),
 		},
 		observability: {
+			enabled: false,
+			headSamplingRate: 1,
+			redactQueryString: false,
 			logs: {
 				enabled: true,
 				headSamplingRate: 1,
@@ -39,7 +42,7 @@ export default defineConfig({
 				persist: true,
 			},
 			issues: {
-				enabled: false,
+				enabled: true,
 			},
 		},
 	},
