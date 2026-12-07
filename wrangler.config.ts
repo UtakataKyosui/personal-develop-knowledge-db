@@ -1,6 +1,6 @@
 import { defineWranglerConfig } from "wrangler/experimental-config";
 
 export default defineWranglerConfig({
-	build: { command: "blume build" },
+	build: { command: "npm run build" },
 	assetsDirectory: "./dist/client",
 });
