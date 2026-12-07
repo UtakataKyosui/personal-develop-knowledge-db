@@ -18,6 +18,8 @@ npm ci
 npm run dev
 ```
 
+トップページ（`/`）は `pages/index.astro` のランディングページです。`docs/index.md` はOKFバンドルの目次として残し、サイトのトップには表示されません。
+
 `docs/index.md` はバンドルの目次です。ナレッジは `docs/` に `.md` ファイルを追加し、
 YAMLフロントマターに `type`、必要に応じて `title`、`description`、`tags` などを記述します。
 `index.md` と `log.md` はOKFの予約ファイル名で、概念には使用しません。
