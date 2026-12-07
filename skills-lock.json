@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "blume": {
+      "commit": "83ad5af4b0f69c8aff37b377a02180ec54ecd7a0",
+      "computedHash": "b5a5bb3f21c7490b3778b81781d744b20c5c2088ad22a705bcc9e6d4864c62ea",
+      "skillPath": "skills/blume/SKILL.md",
+      "source": "haydenbleasel/blume",
+      "sourceType": "github"
+    },
+    "blume-migrate": {
+      "commit": "83ad5af4b0f69c8aff37b377a02180ec54ecd7a0",
+      "computedHash": "d5cba0213b78f8c1b538966335cddf8eb4c6e88ec69b5d766a90fae4205a6566",
+      "skillPath": "skills/blume-migrate/SKILL.md",
+      "source": "haydenbleasel/blume",
+      "sourceType": "github"
+    },
+    "blume-update-docs": {
+      "commit": "83ad5af4b0f69c8aff37b377a02180ec54ecd7a0",
+      "computedHash": "f621a0225a8e0b6d78916de2d8bdfa6b188bc7390f41934b2213387c3ef9e68d",
+      "skillPath": "skills/blume-update-docs/SKILL.md",
+      "source": "haydenbleasel/blume",
+      "sourceType": "github"
+    },
+    "blume-write-skill": {
+      "commit": "83ad5af4b0f69c8aff37b377a02180ec54ecd7a0",
+      "computedHash": "cf62f96ed6e370af342c5cacbd184dc8c80b81c8a4c98f735418142116b0757c",
+      "skillPath": "skills/blume-write-skill/SKILL.md",
+      "source": "haydenbleasel/blume",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
