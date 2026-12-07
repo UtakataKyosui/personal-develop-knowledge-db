@@ -1,0 +1,29 @@
+{
+  "name": "personal-develop-knowledge-db",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "blume dev",
+    "build": "blume build",
+    "doctor": "blume doctor"
+  },
+  "dependencies": {
+    "blume": "^2.2.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/cloudflare": "^14.4.10",
+    "wrangler": "^4.171.1"
+  },
+  "overrides": {
+    "@vercel/routing-utils": {
+      "path-to-regexp": "6.3.0"
+    },
+    "@tailwindcss/typography": {
+      "postcss-selector-parser": "6.1.6"
+    },
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.1.4"
+    }
+  }
+}
