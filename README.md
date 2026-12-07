@@ -36,7 +36,8 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 | `NOTION_TOKEN` | 取り込む場合 | Notionインテグレーションのトークン。データベースをインテグレーションに共有してください。 |
 | `NOTION_PUBLISHED_VALUE` | いいえ | 公開扱いにするStatusの値。既定は `Published`。Notion標準のStatusなら `Done` を指定します。 |
 
-ローカルでは `.env.local` に記述します。Statusが公開値以外のページは下書き扱いで、本番ビルドから除外されます。
+ローカルでは `.env.local` に記述します。Notionの内容はビルド時に取得するため、Cloudflare Workers Buildsでは
+ビルド変数（Variables and secrets のBuild欄）に設定してください。`wrangler secret put` のWorkerシークレットは参照されません。Statusが公開値以外のページは下書き扱いで、本番ビルドから除外されます。
 プロパティ名の既定は Description / Slug / Order / Status です。取り込んだ内容はWebサイトにも公開されるため、
 公開してよいデータベースのみを指定してください。
 
