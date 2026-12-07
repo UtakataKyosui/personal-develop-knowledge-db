@@ -29,6 +29,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      # Notionのスナップショットと取得済み画像を引き継ぐ。
+      # 画像は再ダウンロードされず、Notion APIが失敗した場合はスナップショットでビルドが続行される。
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .blume/cache
+            .blume/public/blume-assets
+            .blume/.astro
+          key: blume-${{ github.run_id }}
+          restore-keys: blume-
+      # cf build が build.command（blume build）を実行する。
+      # assetsディレクトリの存在チェックだけを通し、Notionの取得を1回にする。
+      - run: mkdir -p dist/client
       - run: npx cf build --mode production
       - run: npx cf deploy --prebuilt --mode production
