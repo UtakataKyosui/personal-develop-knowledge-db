@@ -44,6 +44,15 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 プロパティ名の既定は Description / Slug / Order / Status です。取り込んだ内容はWebサイトにも公開されるため、
 公開してよいデータベースのみを指定してください。
 
+### 取り込み先の対応
+
+| 環境変数 | データベース | 取り込み先 |
+| --- | --- | --- |
+| `NOTION_DATABASE_ID` | Personal Tech Knowledge | `/notion/` |
+| `NOTION_DATABASE_ID_2` | GitHub Star Repository | `/notion-2/` |
+
+GitHub Star Repository には `Status` プロパティがないため、全ページが公開扱いになります。
+
 ### データベースの構成
 
 取り込み元のデータベース「Personal Tech Knowledge」は、次のプロパティを持ちます。
