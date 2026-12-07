@@ -41,6 +41,16 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 プロパティ名の既定は Description / Slug / Order / Status です。取り込んだ内容はWebサイトにも公開されるため、
 公開してよいデータベースのみを指定してください。
 
+### 実データでの動作確認
+
+1. [Notionのインテグレーション](https://www.notion.so/profile/integrations)を作成し、トークンを控えます。
+2. 取り込むデータベースのページで「接続」からインテグレーションを追加します。共有していないと、トークンが有効でもデータベースを取得できません。
+3. データベースURLのIDを `NOTION_DATABASE_ID` に指定します。`.env.example` を `.env.local` にコピーすると手早く設定できます。
+4. データベースに `Status` プロパティ（select または status）を用意し、公開するページだけを `NOTION_PUBLISHED_VALUE` と同じ値にします。
+5. `npm run build` を実行し、`dist/` に `/notion/` 配下のページが生成されることを確認します。`npm run dev` でも `/notion/` 配下の表示を確認できます。
+6. Statusが公開値以外のページが生成されないことを確認します。
+7. Cloudflare Workers Buildsのビルド変数に `NOTION_TOKEN`、`NOTION_DATABASE_ID`（必要なら `NOTION_PUBLISHED_VALUE`）を設定して再デプロイし、本番でも同じ結果になることを確認します。
+
 ## MCPサーバー
 
 ビルドしたサイトは `/mcp` でMCP（Streamable HTTP）サーバーとしても動作し、
