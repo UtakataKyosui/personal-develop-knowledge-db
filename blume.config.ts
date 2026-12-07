@@ -24,6 +24,7 @@ export default defineConfig({
               prefix: "notion",
               database: notionDatabaseId,
               publishedValue: process.env.NOTION_PUBLISHED_VALUE ?? "Published",
+              concurrency: 1,
             }),
           ]
         : []),
