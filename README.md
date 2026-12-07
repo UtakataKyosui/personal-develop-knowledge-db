@@ -59,12 +59,12 @@ GitHub Star Repository には `Status` プロパティがないため、全ペ�
 
 | プロパティ | 型 | 説明 |
 | --- | --- | --- |
-| 名前 | タイトル | ページ名。GitHubのスター済みリポジトリは `owner/repo` 形式。 |
+| 名前 | タイトル | ページ名。組み合わせで実現することを書きます（例: 「CIのLintを1本のワークフローにまとめる」）。URLのスラッグにもなります。 |
 | Status | セレクト | `Published` または `Draft`。`Draft` のページは本番ビルドから除外されます。値が空のページは公開扱いです。 |
 
-GitHubのスター済みリポジトリ（データベース「GitHub Star Repository」）1件につき1ページを作成し、本文は
-「概要」「どう使えるか」「このナレッジDBとの関連」の順に書きます。関連する実在の接点がない場合は、
-「このナレッジDBとの関連」の見出しを省略します。
+1ページには、組み合わせて使うリポジトリ群を1つ書きます。本文は「組み合わせ」と「最適化されること」の2見出しだけにし、
+リポジトリ単体の説明は書きません。ビルドは毎回すべてのページと本文ブロックを取得するため、ページ数がそのままNotion APIの呼び出し回数になります。
+以前のリポジトリ1件ごとのページは、データベース外のページ「Personal Tech Knowledge アーカイブ（リポジトリ別ページ）」に移動してあり、ビルドでは取得されません。
 
 ## MCPサーバー
 
@@ -96,3 +96,9 @@ SITE_URL=https://your-site.example.com npm run deploy
 正規URLやサイトマップに使用されます。Cloudflare Workers BuildsでGit連携する場合は
 `SITE_URL` 環境変数を設定し、デプロイコマンドを `npx cf deploy` に設定します。
 `.cloudflare/` と `dist/` は生成物のためコミットしません。
+
+GitHub Actions（`.github/workflows/deploy.yml`）では、`cf build` が `wrangler.config.ts` の `build.command` で `blume build` を実行します。
+そのため事前に `npm run build` は実行せず、`cf build` が要求する `dist/client` を作るだけにしています。事前ビルドを足すとNotionの取得が2回になります。
+`.blume/cache`（Notionのスナップショット）と `.blume/public/blume-assets`（取得済み画像）は `actions/cache` で引き継ぎます。
+画像は再ダウンロードされず、Notion APIが失敗した場合はスナップショットでビルドを続けます。Blumeは本番ビルドで毎回Notionを全件取得するため、
+ページ本文の取得回数はキャッシュでは減りません。Cloudflare Workers BuildsのGit連携とこのワークフローを併用すると、pushごとにNotionを2回取得します。どちらか一方を使ってください。
