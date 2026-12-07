@@ -3,10 +3,13 @@ import { cloudflare } from "blume/deploy";
 import { filesystem, notion } from "blume/sources";
 import * as v from "valibot";
 
-const notionDatabaseIds = (process.env.NOTION_DATABASE_ID ?? "")
-  .split(",")
-  .map((id) => id.trim())
-  .filter(Boolean);
+const notionDatabases = Object.entries(process.env)
+  .flatMap(([key, value]) => {
+    const match = /^NOTION_DATABASE_ID(?:_(\d+))?$/.exec(key);
+    const id = value?.trim();
+    return match && id ? [{ n: Number(match[1] ?? 1), id }] : [];
+  })
+  .sort((a, b) => a.n - b.n);
 
 const optionalUnknown = () => v.optional(v.unknown());
 
@@ -21,11 +24,14 @@ export default defineConfig({
   content: {
     sources: [
       filesystem({ root: "docs" }),
-      ...notionDatabaseIds.map((database, index) =>
+      ...notionDatabases.map(({ n, id }) =>
         notion({
-          prefix: index === 0 ? "notion" : `notion-${index + 1}`,
-          database,
-          publishedValue: process.env.NOTION_PUBLISHED_VALUE ?? "Published",
+          prefix: n === 1 ? "notion" : `notion-${n}`,
+          database: id,
+          publishedValue:
+            process.env[`NOTION_PUBLISHED_VALUE_${n}`] ??
+            process.env.NOTION_PUBLISHED_VALUE ??
+            "Published",
           concurrency: 1,
         }),
       ),
