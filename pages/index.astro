@@ -1,0 +1,127 @@
+---
+import PageLayout from "blume/components/layout/PageLayout.astro";
+import data from "blume:data";
+
+const { config } = data;
+
+const sections = data.navigation.sidebar.flatMap((node) =>
+  node.kind === "group"
+    ? [{ label: node.label, route: node.route ?? node.children?.[0]?.route }]
+    : node.kind === "page" && node.route !== "/"
+      ? [{ label: node.label, route: node.route, description: node.description }]
+      : [],
+).filter((section) => section.route);
+
+const allFeatures = [
+  {
+    title: "Open Knowledge Format",
+    description:
+      "OKF v0.3 のバンドルとして docs/ を管理。人にも AI にも読みやすい構造で知識を残します。",
+    href: "/open-knowledge-format",
+  },
+  {
+    title: "Notion から自動取り込み",
+    description:
+      "Notion のデータベースをビルド時に取り込み、公開ステータスのページだけをサイトに反映します。",
+    href: "/notion",
+    requiresRoute: "/notion",
+  },
+  {
+    title: "AI から検索できる",
+    description:
+      "llms.txt・Markdown ミラー・MCP サーバーを標準で提供。コーディングエージェントから直接参照できます。",
+    href: "/mcp",
+  },
+];
+
+const features = allFeatures.filter(
+  (feature) =>
+    !feature.requiresRoute ||
+    data.routes.some((route) => route.path.startsWith(feature.requiresRoute)),
+);
+---
+
+<PageLayout
+  site={{ title: config.title, description: config.description }}
+  logo={config.logo}
+  banner={config.banner}
+  analytics={config.analytics}
+  navigation={data.navigation}
+  favicon={config.favicon}
+  fontCssVars={data.fontCssVars}
+  themeMode={config.theme.mode}
+  searchEnabled={config.search.enabled}
+  siteUrl={config.site}
+  ogEnabled={config.og.enabled}
+  structuredDataEnabled={config.structuredData}
+  page={{ title: config.title, description: config.description }}
+>
+  <section class="mx-auto max-w-5xl px-6 pt-24 pb-16 text-center sm:pt-32">
+    <h1
+      class="font-display text-4xl font-bold tracking-tight text-foreground sm:text-6xl"
+    >
+      <span class="text-accent">個人開発</span>のための<br />ナレッジベース
+    </h1>
+    <p class="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
+      {config.description}
+    </p>
+    <div class="mt-10 flex flex-wrap justify-center gap-4">
+      <a
+        href="/open-knowledge-format"
+        class="rounded-blume bg-action px-6 py-3 font-medium text-action-foreground no-underline"
+      >
+        はじめる
+      </a>
+      {
+        config.github && (
+          <a
+            href={`https://${config.github.host ?? "github.com"}/${config.github.owner}/${config.github.repo}`}
+            class="rounded-blume border border-border px-6 py-3 font-medium text-foreground no-underline"
+          >
+            GitHub
+          </a>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-6 pb-16">
+    <ul class="grid list-none gap-4 p-0 sm:grid-cols-3">
+      {
+        features.map((feature) => (
+          <li class="m-0">
+            <a
+              href={feature.href}
+              class="block h-full rounded-blume border border-border bg-muted p-6 text-foreground no-underline"
+            >
+              <h2 class="mt-0 text-lg font-semibold">{feature.title}</h2>
+              <p class="mb-0 text-sm text-muted-foreground">
+                {feature.description}
+              </p>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {
+    sections.length > 0 && (
+      <section class="mx-auto max-w-5xl px-6 pb-24">
+        <h2 class="text-2xl font-semibold text-foreground">セクション</h2>
+        <ul class="mt-6 grid list-none gap-3 p-0 sm:grid-cols-2">
+          {sections.map((section) => (
+            <li class="m-0">
+              <a
+                href={section.route}
+                class="block rounded-blume border border-border px-5 py-4 text-foreground no-underline"
+              >
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+</PageLayout>
