@@ -68,6 +68,42 @@ GitHub Star Repository には `Status` プロパティがないため、全ペ�
 リポジトリ単体の説明は書きません。ビルドはページ一覧を毎回取得し、更新されたページだけ本文ブロックを取得します（下記「差分取得」）。
 以前のリポジトリ1件ごとのページは、データベース外のページ「Personal Tech Knowledge アーカイブ（リポジトリ別ページ）」に移動してあり、ビルドでは取得されません。
 
+## Claude Codeプラグイン（knowledge-recorder）
+
+このリポジトリは Claude Code のプラグインマーケットプレイスでもあります（`.claude-plugin/marketplace.json`）。
+`knowledge-recorder` は、開発中に将来も役立つ知見が出てきたとき、サブエージェントが要約して
+「Personal Tech Knowledge」データベースに1ページ記録するプラグインです。
+
+```sh
+claude plugin marketplace add UtakataKyosui/personal-develop-knowledge-db
+claude plugin install knowledge-recorder@personal-develop-knowledge-db
+```
+
+Claude Code のセッション内では、次の1行でも導入できます。
+
+```
+/plugin install knowledge-recorder --marketplace UtakataKyosui/personal-develop-knowledge-db
+```
+
+Notion MCPサーバーを接続しておく必要があります。claude.ai のNotionコネクタを使うか、公式のNotion MCPサーバーを追加してください。接続した名前に合わせて `notionToolPrefix` を設定します。
+
+動作は次のとおりです。
+
+- 会話に再利用できる知見（ツールの組み合わせ、設定や回避策、ドキュメントと食い違う挙動）が出ると、メインのモデルが `knowledge-recorder:recorder` をバックグラウンドで起動します。`/record-knowledge [メモ]` で手動でも依頼できます。
+- 記録エージェントはNotionのMCPツール3つだけを使います。データベースで類似ページを検索し、重複していれば作成しません。無ければ「組み合わせ」「最適化されること」の2見出しで1ページを作成します。
+- ページは `Draft` で作成します。公開するにはNotion上で `Published` に変えてください。`status` を `Published` にすると、記録と同時にサイトへ公開されます。
+- サブエージェントへ渡す要約は `$.session.redact` で認証情報をマスクします。エージェントのプロンプトでも、認証情報・非公開のプロジェクト名・個人情報を記録しないよう指示しています。
+
+| 設定 | 既定 | 説明 |
+| --- | --- | --- |
+| `databaseTitle` | `Personal Tech Knowledge` | 記録先データベースの名前。検索に使います。 |
+| `dataSourceUrl` | 空 | 記録先のデータソースURL（`collection://...`）。指定すると検索を省きます。 |
+| `status` | `Draft` | 記録時のStatus。 |
+| `notionToolPrefix` | `mcp__claude_ai_Notion__` | NotionのMCPツール名の接頭辞。 |
+| `model` | `sonnet` | 記録エージェントのモデル。 |
+
+設定はインストール時、または `/plugin` の設定画面で変更します。
+
 ## MCPサーバー
 
 ビルドしたサイトは `/mcp` でMCP（Streamable HTTP）サーバーとしても動作し、

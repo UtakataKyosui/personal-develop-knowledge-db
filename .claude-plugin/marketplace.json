@@ -1,0 +1,17 @@
+{
+  "name": "personal-develop-knowledge-db",
+  "owner": { "name": "UtakataKyosui" },
+  "metadata": {
+    "description": "個人開発ナレッジベースのためのプラグイン集。"
+  },
+  "plugins": [
+    {
+      "name": "knowledge-recorder",
+      "source": "./plugins/knowledge-recorder",
+      "description": "開発中に出てきた将来も役立つ知見を、サブエージェントが要約して Notion の「Personal Tech Knowledge」データベースへ下書きとして記録する。",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": ["notion", "knowledge", "subagent"]
+    }
+  ]
+}

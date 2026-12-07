@@ -1,0 +1,45 @@
+{
+  "name": "knowledge-recorder",
+  "version": "0.1.0",
+  "author": { "name": "UtakataKyosui" },
+  "description": "開発中に出てきた将来も役立つ知見を、サブエージェントが要約して Notion の「Personal Tech Knowledge」データベースへ下書きとして記録する。",
+  "userConfig": {
+    "databaseTitle": {
+      "type": "string",
+      "title": "データベース名",
+      "description": "記録先の Notion データベースの名前。データソースURLを指定しない場合、この名前で検索します。",
+      "default": "Personal Tech Knowledge",
+      "required": false
+    },
+    "dataSourceUrl": {
+      "type": "string",
+      "title": "データソースURL（任意）",
+      "description": "記録先のデータソースURL（collection://...）。指定すると検索を省き、この先に直接記録します。",
+      "default": "",
+      "required": false
+    },
+    "status": {
+      "type": "string",
+      "title": "記録時のStatus",
+      "description": "Published にすると、次のサイトビルドで公開されます。既定は Draft です。",
+      "default": "Draft",
+      "options": ["Draft", "Published"],
+      "required": false
+    },
+    "notionToolPrefix": {
+      "type": "string",
+      "title": "Notion MCPのツール名の接頭辞",
+      "description": "claude.ai のコネクタなら mcp__claude_ai_Notion__、公式のNotion MCPサーバーを notion の名前で追加した場合は mcp__notion__。",
+      "default": "mcp__claude_ai_Notion__",
+      "required": false
+    },
+    "model": {
+      "type": "string",
+      "title": "記録エージェントのモデル",
+      "description": "記録を担当するサブエージェントのモデル。",
+      "default": "sonnet",
+      "options": ["haiku", "sonnet", "opus", "inherit"],
+      "required": false
+    }
+  }
+}
