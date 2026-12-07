@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_SEND_TELEMETRY: "false"
+      NOTION_TOKEN: ${{ github.event_name == 'push' && secrets.NOTION_TOKEN || '' }}
+      NOTION_DATABASE_ID: ${{ github.event_name == 'push' && secrets.NOTION_DATABASE_ID || '' }}
+      NOTION_PUBLISHED_VALUE: ${{ vars.NOTION_PUBLISHED_VALUE }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -24,11 +27,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run build
       - run: npx cf build
-        env:
-          NOTION_TOKEN: ${{ github.event_name == 'push' && secrets.NOTION_TOKEN || '' }}
-          NOTION_DATABASE_ID: ${{ github.event_name == 'push' && secrets.NOTION_DATABASE_ID || '' }}
-          NOTION_PUBLISHED_VALUE: ${{ vars.NOTION_PUBLISHED_VALUE }}
       - run: npx cf deploy --prebuilt --mode production --dry-run
       - if: github.event_name == 'push'
         run: npx cf deploy --prebuilt --mode production
