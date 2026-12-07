@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "blume dev",
     "build": "blume build",
-    "doctor": "blume doctor"
+    "doctor": "blume doctor",
+    "deploy": "cf deploy"
   },
   "dependencies": {
     "@notionhq/client": "^5.34.0",
@@ -14,6 +15,7 @@
   },
   "devDependencies": {
     "@astrojs/cloudflare": "^14.4.10",
+    "cf": "^1.0.0-rc.8",
     "wrangler": "^4.171.1"
   },
   "overrides": {

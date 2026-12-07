@@ -37,7 +37,7 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 | `NOTION_PUBLISHED_VALUE` | いいえ | 公開扱いにするStatusの値。既定は `Published`。Notion標準のStatusなら `Done` を指定します。 |
 
 ローカルでは `.env.local` に記述します。Notionの内容はビルド時に取得するため、Cloudflare Workers Buildsでは
-ビルド変数（Variables and secrets のBuild欄）に設定してください。`wrangler secret put` のWorkerシークレットは参照されません。Statusが公開値以外のページは下書き扱いで、本番ビルドから除外されます。
+ビルド変数（Variables and secrets のBuild欄）に設定してください。Workerのシークレットは参照されません。Statusが公開値以外のページは下書き扱いで、本番ビルドから除外されます。
 プロパティ名の既定は Description / Slug / Order / Status です。取り込んだ内容はWebサイトにも公開されるため、
 公開してよいデータベースのみを指定してください。
 
@@ -45,7 +45,7 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 
 ビルドしたサイトは `/mcp` でMCP（Streamable HTTP）サーバーとしても動作し、
 `search_docs`、`get_page`、`list_pages`、`get_navigation` と、各ページのリソースを読み取り専用で提供します。
-Server出力が必要なため、`wrangler deploy` でWorkerとしてデプロイしてください。静的ホスティングでは動作しません。
+Server出力が必要なため、`cf deploy` でWorkerとしてデプロイしてください。静的ホスティングでは動作しません。
 
 ```sh
 claude mcp add --transport http personal-knowledge https://your-site.example.com/mcp
@@ -55,16 +55,19 @@ claude mcp add --transport http personal-knowledge https://your-site.example.com
 
 ## Cloudflare Workersへのデプロイ
 
-CloudflareアカウントとWorkersが必要です。初回は `npx wrangler login` で認証し、
-必要なら `wrangler.jsonc` のWorker名を変更します。公開URLを `SITE_URL` に指定してビルドし、
-同じディレクトリからデプロイします。
+デプロイは [Cloudflare CLI（cf）](https://developers.cloudflare.com/cf/)で行い、`wrangler.jsonc` は使用しません。
+Worker名・assets・バインディングは `cloudflare.config.ts`、ビルドコマンドとassetsのディレクトリは
+`wrangler.config.ts` に定義しています。`cf deploy` が内部で `blume build` を実行するため、別途ビルドする必要はありません。
+
+CloudflareアカウントとWorkersが必要です。初回は `npx cf auth login` で認証し、必要なら
+`cloudflare.config.ts` のWorker名を変更します。公開URLを `SITE_URL` に指定してデプロイします。
 
 ```sh
-SITE_URL=https://your-site.example.com npm run build
-npx wrangler deploy
+npx cf deploy --dry-run  # 認証なしでビルドと検証のみ
+SITE_URL=https://your-site.example.com npm run deploy
 ```
 
 `SITE_URL` は実際の `workers.dev` URLまたはカスタムドメインに置き換えてください。
 正規URLやサイトマップに使用されます。Cloudflare Workers BuildsでGit連携する場合は
-`SITE_URL` 環境変数を設定し、ビルドコマンドを `npm run build`、デプロイコマンドを
-`npx wrangler deploy` に設定します。`.wrangler/` と `dist/` は生成物のためコミットしません。
+`SITE_URL` 環境変数を設定し、デプロイコマンドを `npx cf deploy` に設定します。
+`.cloudflare/` と `dist/` は生成物のためコミットしません。
