@@ -63,7 +63,7 @@ GitHub Star Repository には `Status` プロパティがないため、全ペ�
 | Status | セレクト | `Published` または `Draft`。`Draft` のページは本番ビルドから除外されます。値が空のページは公開扱いです。 |
 
 1ページには、組み合わせて使うリポジトリ群を1つ書きます。本文は「組み合わせ」と「最適化されること」の2見出しだけにし、
-リポジトリ単体の説明は書きません。ビルドは毎回すべてのページと本文ブロックを取得するため、ページ数がそのままNotion APIの呼び出し回数になります。
+リポジトリ単体の説明は書きません。ビルドはページ一覧を毎回取得し、更新されたページだけ本文ブロックを取得します（下記「差分取得」）。
 以前のリポジトリ1件ごとのページは、データベース外のページ「Personal Tech Knowledge アーカイブ（リポジトリ別ページ）」に移動してあり、ビルドでは取得されません。
 
 ## MCPサーバー
@@ -100,5 +100,15 @@ SITE_URL=https://your-site.example.com npm run deploy
 GitHub Actions（`.github/workflows/deploy.yml`）では、`cf build` が `wrangler.config.ts` の `build.command` で `blume build` を実行します。
 そのため事前に `npm run build` は実行せず、`cf build` が要求する `dist/client` を作るだけにしています。事前ビルドを足すとNotionの取得が2回になります。
 `.blume/cache`（Notionのスナップショット）と `.blume/public/blume-assets`（取得済み画像）は `actions/cache` で引き継ぎます。
-画像は再ダウンロードされず、Notion APIが失敗した場合はスナップショットでビルドを続けます。Blumeは本番ビルドで毎回Notionを全件取得するため、
-ページ本文の取得回数はキャッシュでは減りません。Cloudflare Workers BuildsのGit連携とこのワークフローを併用すると、pushごとにNotionを2回取得します。どちらか一方を使ってください。
+画像は再ダウンロードされず、Notion APIが失敗した場合はスナップショットでビルドを続けます。
+Cloudflare Workers BuildsのGit連携とこのワークフローを併用すると、pushごとにNotionを2回取得します。どちらか一方を使ってください。
+
+### 差分取得
+
+`lib/notion-incremental.ts` が、Blumeの `notionSource` に渡すNotionクライアントを包みます。
+ページ一覧の `last_edited_time` が前回取得時と同じページは、本文ブロックを `.blume/cache/<ソース名>/blocks.json` から再利用し、Notion APIを呼びません。
+更新のないビルドでは、API呼び出しがページ一覧の取得だけになります。
+
+- ページのプロパティ（タイトル・Status等）は毎回一覧から読むため、変更は常に反映されます。削除・非公開にしたページも一覧から外れて消えます。
+- 同期ブロックなど、ページの更新時刻が変わらない編集を拾うため、ブロックのキャッシュは7日を過ぎると取り直します。
+- キャッシュが無い・壊れている場合は全件取得にフォールバックします。Notion APIが失敗してスナップショットで続行したビルドでは、ブロックのキャッシュを更新しません。
