@@ -26,5 +26,21 @@ export default defineConfig({
 		env: {
 			ASSETS: bindings.assets(),
 		},
+		observability: {
+			logs: {
+				enabled: true,
+				headSamplingRate: 1,
+				invocationLogs: true,
+				persist: true,
+			},
+			traces: {
+				enabled: true,
+				headSamplingRate: 1,
+				persist: true,
+			},
+			issues: {
+				enabled: false,
+			},
+		},
 	},
 });
