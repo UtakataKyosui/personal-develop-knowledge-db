@@ -22,7 +22,35 @@ npm run dev
 YAMLフロントマターに `type`、必要に応じて `title`、`description`、`tags` などを記述します。
 `index.md` と `log.md` はOKFの予約ファイル名で、概念には使用しません。
 Blumeは未知のフロントマターキーを拒否するため、独自の拡張キーを使用する場合は
-`blume.config.ts` の `frontmatter.extend` に追加してください。Blumeの表示はOKFの検証や信頼度の判定を行いません。
+`blume.config.ts` の `frontmatter.extend` に追加してください。スキーマはStandard Schema対応のライブラリで書けます。
+このリポジトリでは[Valibot](https://valibot.dev)を使用しています。Blumeの表示はOKFの検証や信頼度の判定を行いません。
+
+## Notionデータベースの取り込み
+
+環境変数を設定すると、Notionのデータベースを `/notion/` 配下のページとして取り込みます。
+未設定の場合は `docs/` のみでビルドします。
+
+| 環境変数 | 必須 | 説明 |
+| --- | --- | --- |
+| `NOTION_DATABASE_ID` | 取り込む場合 | データベースURLに含まれるID。 |
+| `NOTION_TOKEN` | 取り込む場合 | Notionインテグレーションのトークン。データベースをインテグレーションに共有してください。 |
+| `NOTION_PUBLISHED_VALUE` | いいえ | 公開扱いにするStatusの値。既定は `Published`。Notion標準のStatusなら `Done` を指定します。 |
+
+ローカルでは `.env.local` に記述します。Statusが公開値以外のページは下書き扱いで、本番ビルドから除外されます。
+プロパティ名の既定は Description / Slug / Order / Status です。取り込んだ内容はWebサイトにも公開されるため、
+公開してよいデータベースのみを指定してください。
+
+## MCPサーバー
+
+ビルドしたサイトは `/mcp` でMCP（Streamable HTTP）サーバーとしても動作し、
+`search_docs`、`get_page`、`list_pages`、`get_navigation` と、各ページのリソースを読み取り専用で提供します。
+Server出力が必要なため、`wrangler deploy` でWorkerとしてデプロイしてください。静的ホスティングでは動作しません。
+
+```sh
+claude mcp add --transport http personal-knowledge https://your-site.example.com/mcp
+```
+
+エンドポイントはサイトと同じく認証なしで公開されます。制限する場合はCloudflare Accessなどを設定してください。
 
 ## Cloudflare Workersへのデプロイ
 
