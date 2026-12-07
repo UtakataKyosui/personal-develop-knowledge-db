@@ -28,12 +28,13 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 ## Notionデータベースの取り込み
 
 環境変数を設定すると、Notionのデータベースを `/notion/` 配下のページとして取り込みます。
+複数のデータベースはカンマ区切りで指定でき、1番目は `/notion/`、2番目以降は `/notion-2/`、`/notion-3/` のように取り込みます。
 未設定の場合は `docs/` のみでビルドします。
 
 | 環境変数 | 必須 | 説明 |
 | --- | --- | --- |
-| `NOTION_DATABASE_ID` | 取り込む場合 | データベースURLに含まれるID。 |
-| `NOTION_TOKEN` | 取り込む場合 | Notionインテグレーションのトークン。データベースをインテグレーションに共有してください。 |
+| `NOTION_DATABASE_ID` | 取り込む場合 | データベースURLに含まれるID。複数はカンマ区切り（例: `id1,id2`）。 |
+| `NOTION_TOKEN` | 取り込む場合 | Notionインテグレーションのトークン。すべてのデータベースをインテグレーションに共有してください。 |
 | `NOTION_PUBLISHED_VALUE` | いいえ | 公開扱いにするStatusの値。既定は `Published`。Notion標準のStatusなら `Done` を指定します。 |
 
 ローカルでは `.env.local` に記述します。Notionの内容はビルド時に取得するため、Cloudflare Workers Buildsでは
