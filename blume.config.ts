@@ -1,7 +1,9 @@
 import { defineConfig } from "blume";
 import { cloudflare } from "blume/deploy";
-import { filesystem, notion } from "blume/sources";
+import { custom, filesystem } from "blume/sources";
 import * as v from "valibot";
+
+import { incrementalNotionSource } from "./lib/notion-incremental.ts";
 
 const notionDatabases = Object.entries(process.env)
   .flatMap(([key, value]) => {
@@ -25,15 +27,18 @@ export default defineConfig({
     sources: [
       filesystem({ root: "docs" }),
       ...notionDatabases.map(({ n, id }) =>
-        notion({
-          prefix: n === 1 ? "notion" : `notion-${n}`,
-          database: id,
-          publishedValue:
-            process.env[`NOTION_PUBLISHED_VALUE_${n}`] ??
-            process.env.NOTION_PUBLISHED_VALUE ??
-            "Published",
-          concurrency: 1,
-        }),
+        custom(
+          incrementalNotionSource({
+            name: n === 1 ? "notion" : `notion-${n}`,
+            prefix: n === 1 ? "notion" : `notion-${n}`,
+            database: id,
+            publishedValue:
+              process.env[`NOTION_PUBLISHED_VALUE_${n}`] ??
+              process.env.NOTION_PUBLISHED_VALUE ??
+              "Published",
+            concurrency: 1,
+          }),
+        ),
       ),
     ],
   },
