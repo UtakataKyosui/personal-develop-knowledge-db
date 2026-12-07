@@ -33,8 +33,8 @@ export default defineConfig({
             prefix: n === 1 ? "notion" : `notion-${n}`,
             database: id,
             publishedValue:
-              process.env[`NOTION_PUBLISHED_VALUE_${n}`] ??
-              process.env.NOTION_PUBLISHED_VALUE ??
+              process.env[`NOTION_PUBLISHED_VALUE_${n}`]?.trim() ||
+              process.env.NOTION_PUBLISHED_VALUE?.trim() ||
               "Published",
             concurrency: 1,
           }),

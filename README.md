@@ -36,7 +36,7 @@ Blumeは未知のフロントマターキーを拒否するため、独自の拡
 | `NOTION_DATABASE_ID` | 取り込む場合 | データベースURLに含まれるID。 |
 | `NOTION_DATABASE_ID_2`, `_3`, … | いいえ | 追加で取り込むデータベースのID。 |
 | `NOTION_TOKEN` | 取り込む場合 | Notionインテグレーションのトークン。すべてのデータベースをインテグレーションに共有してください。 |
-| `NOTION_PUBLISHED_VALUE` | いいえ | 公開扱いにするStatusの値。既定は `Published`。Notion標準のStatusなら `Done` を指定します。 |
+| `NOTION_PUBLISHED_VALUE` | いいえ | 公開扱いにするStatusの値。既定は `Published`。Notion標準のStatusなら `Done` を指定します。空文字は未設定として扱います。 |
 | `NOTION_PUBLISHED_VALUE_2`, `_3`, … | いいえ | 追加データベースごとの公開値。未設定なら `NOTION_PUBLISHED_VALUE` を使います。 |
 
 ローカルでは `.env.local` に記述します。Notionの内容はビルド時に取得するため、Cloudflare Workers Buildsでは
